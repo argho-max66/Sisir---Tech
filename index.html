@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SISIR TECH OFFICIAL.PAGE</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: rgba(255, 255, 255, 0.03);
+            --text-main: #f8fafc;
+            --border-color: rgba(255, 255, 255, 0.08);
+            --accent-glow: rgba(34, 211, 238, 0.3);
+        }
+
+        .light-mode {
+            --bg-color: #f1f5f9;
+            --card-bg: rgba(255, 255, 255, 0.8);
+            --text-main: #1e293b;
+            --border-color: rgba(0, 0, 0, 0.05);
+            --accent-glow: rgba(34, 211, 238, 0.1);
+        }
+
+        body { 
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif; 
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        .glass { 
+            background: var(--card-bg); 
+            backdrop-filter: blur(16px); 
+            border: 1px solid var(--border-color); 
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .gradient-text { 
+            background: linear-gradient(90deg, #22d3ee, #818cf8, #22d3ee); 
+            background-size: 200% auto;
+            -webkit-background-clip: text; 
+            -webkit-text-fill-color: transparent; 
+            animation: shine 3s linear infinite;
+        }
+        @keyframes shine { to { background-position: 200% center; } }
+
+        .post-card {
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            opacity: 0;
+            transform: translateY(40px);
+        }
+        .post-card.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .post-card:hover {
+            transform: translateY(-8px);
+            border-color: rgba(34, 211, 238, 0.4);
+            box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn-animate {
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        .btn-animate::after {
+            content: '';
+            position: absolute;
+            top: -50%; left: -100%; width: 50%; height: 200%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transform: rotate(25deg);
+            transition: 0.5s;
+        }
+        .btn-animate:hover::after { left: 150%; }
+
+        #backToTop {
+            position: fixed; bottom: 30px; right: 30px; width: 55px; height: 55px;
+            background: linear-gradient(135deg, #22d3ee, #818cf8); color: white;
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            cursor: pointer; visibility: hidden; opacity: 0; transition: all 0.4s ease; z-index: 1000;
+            box-shadow: 0 10px 20px var(--accent-glow);
+        }
+        #backToTop.show { visibility: visible; opacity: 1; transform: scale(1); }
+        #backToTop:hover { transform: scale(1.1) rotate(360deg); }
+
+        @keyframes ring {
+            0%, 100% { transform: rotate(0); }
+            25% { transform: rotate(15deg); }
+            75% { transform: rotate(-15deg); }
+        }
+        .ring-active { animation: ring 0.5s ease infinite; }
+    </style>
+</head>
+<body id="mainBody">
+
+    <script src="https://pl28677966.effectivegatecpm.com/93/be/4e/93be4ebbc7dd27c7db2c492c01c92a75.js"></script>
+
+    <div id="backToTop" onclick="scrollToTop()"><i class="fas fa-arrow-up text-xl"></i></div>
+
+    <nav class="glass sticky top-0 z-50 p-4 flex justify-between items-center px-6">
+        <div class="flex items-center gap-4">
+            <button onclick="toggleMenu()" class="text-2xl hover:text-cyan-400 active:scale-90 transition-all"><i class="fas fa-bars-staggered"></i></button>
+            <h1 class="text-xl font-black gradient-text uppercase tracking-tighter">SISIR.TECH</h1>
+        </div>
+        <div class="flex items-center gap-3">
+            <button onclick="toggleTheme()" class="w-11 h-11 flex items-center justify-center rounded-2xl glass hover:text-cyan-400 transition-all"><i id="themeIcon" class="fas fa-moon"></i></button>
+            <button onclick="showNotice()" class="relative w-11 h-11 flex items-center justify-center rounded-2xl glass hover:text-yellow-400 transition-all">
+                <i class="fas fa-bell"></i>
+                <span id="noticeBadge" class="absolute top-3 right-3 w-2.5 h-2.5 bg-red-500 rounded-full hidden animate-ping"></span>
+            </button>
+            <a id="profileLink" href="#" target="_blank" class="hover:scale-110 transition-transform">
+                <img src="https://image2url.com/r2/default/images/1770657998615-56f4c2cc-0ba7-4d9e-a03c-0260f589ac69.png" class="w-11 h-11 rounded-full border-2 border-cyan-500 shadow-lg shadow-cyan-500/20">
+            </a>
+        </div>
+    </nav>
+
+    <div id="sideMenu" class="fixed top-0 left-0 h-full w-72 glass z-[60] transform -translate-x-full transition-transform duration-500 p-8 shadow-2xl">
+        <button onclick="toggleMenu()" class="mb-10 w-12 h-12 rounded-full bg-red-500/10 text-red-500 flex items-center justify-center hover:bg-red-500 hover:text-white transition-all"><i class="fas fa-times text-xl"></i></button>
+        <ul class="space-y-6">
+            <li><a href="#" class="flex items-center gap-4 text-lg font-medium hover:text-cyan-400 transition-all"><i class="fas fa-house text-cyan-500"></i> Home</a></li>
+            <li><a id="helpAdmin" href="#" target="_blank" class="flex items-center gap-4 text-lg font-medium hover:text-cyan-400 transition-all"><i class="fas fa-headset text-cyan-500"></i> Help (Admin)</a></li>
+        </ul>
+    </div>
+
+    <div class="px-4 pt-10 pb-6 max-w-2xl mx-auto">
+        <div class="relative group">
+            <input type="text" id="searchInput" onkeyup="filterPosts()" placeholder="পোস্ট সার্চ করুন..." class="w-full glass p-5 pl-14 rounded-[2rem] outline-none focus:ring-2 ring-cyan-500/30 transition-all text-sm shadow-inner">
+            <i class="fas fa-search absolute left-6 top-1/2 -translate-y-1/2 text-cyan-500 group-focus-within:scale-110 transition-transform"></i>
+        </div>
+    </div>
+
+    <div class="px-4 max-w-2xl mx-auto mb-10">
+        <div class="glass p-3 rounded-3xl flex flex-col items-center justify-center min-h-[110px] border-dashed border-cyan-500/30 relative overflow-hidden">
+            <span class="text-[9px] text-cyan-500/50 uppercase font-bold tracking-[0.2em] mb-2">Sponsored Content</span>
+            <div id="ad-container">
+                <script type="text/javascript">
+                    atOptions = { 'key' : '65ecca5b2b453b5fcfcb633391457c6d', 'format' : 'iframe', 'height' : 50, 'width' : 320, 'params' : {} };
+                </script>
+                <script src="https://www.highperformanceformat.com/65ecca5b2b453b5fcfcb633391457c6d/invoke.js"></script>
+            </div>
+        </div>
+    </div>
+
+    <main id="postContainer" class="p-4 max-w-2xl mx-auto space-y-10 min-h-[50vh]">
+        <div id="loading" class="text-center py-20">
+            <div class="inline-block w-10 h-10 border-4 border-cyan-500 border-t-transparent rounded-full animate-spin"></div>
+        </div>
+    </main>
+
+    <footer class="p-14 glass mt-24 rounded-t-[4rem] text-center relative z-10">
+        <div class="w-16 h-1.5 bg-cyan-500/20 mx-auto mb-10 rounded-full"></div>
+        <h3 class="mb-10 text-gray-500 font-black uppercase tracking-[0.5em] text-[10px]">Connect With Us</h3>
+        <div class="grid grid-cols-4 sm:grid-cols-7 gap-y-10 gap-x-4 max-w-4xl mx-auto">
+            <a id="linkYT" href="#" target="_blank" class="flex flex-col items-center gap-3 hover:-translate-y-2 transition-all duration-300 group">
+                <div class="w-12 h-12 glass rounded-2xl flex items-center justify-center group-hover:bg-red-500 transition-all"><i class="fab fa-youtube text-2xl text-red-500 group-hover:text-white"></i></div>
+                <span class="text-[10px] font-bold">YouTube</span>
+            </a>
+            <a id="linkFB" href="#" target="_blank" class="flex flex-col items-center gap-3 hover:-translate-y-2 transition-all duration-300 group">
+                <div class="w-12 h-12 glass rounded-2xl flex items-center justify-center group-hover:bg-blue-600 transition-all"><i class="fab fa-facebook text-2xl text-blue-600 group-hover:text-white"></i></div>
+                <span class="text-[10px] font-bold">Facebook</span>
+            </a>
+            <a id="linkTG" href="#" target="_blank" class="flex flex-col items-center gap-3 hover:-translate-y-2 transition-all duration-300 group">
+                <div class="w-12 h-12 glass rounded-2xl flex items-center justify-center group-hover:bg-sky-400 transition-all"><i class="fab fa-telegram text-2xl text-sky-400 group-hover:text-white"></i></div>
+                <span class="text-[10px] font-bold">Telegram</span>
+            </a>
+            <a id="linkWA" href="#" target="_blank" class="flex flex-col items-center gap-3 hover:-translate-y-2 transition-all duration-300 group">
+                <div class="w-12 h-12 glass rounded-2xl flex items-center justify-center group-hover:bg-green-500 transition-all"><i class="fab fa-whatsapp text-2xl text-green-500 group-hover:text-white"></i></div>
+                <span class="text-[10px] font-bold">WhatsApp</span>
+            </a>
+            <a id="linkIG" href="#" target="_blank" class="flex flex-col items-center gap-3 hover:-translate-y-2 transition-all duration-300 group">
+                <div class="w-12 h-12 glass rounded-2xl flex items-center justify-center group-hover:bg-pink-500 transition-all"><i class="fab fa-instagram text-2xl text-pink-500 group-hover:text-white"></i></div>
+                <span class="text-[10px] font-bold">Instagram</span>
+            </a>
+            <a id="linkCall" href="#" class="flex flex-col items-center gap-3 hover:-translate-y-2 transition-all duration-300 group">
+                <div class="w-12 h-12 glass rounded-2xl flex items-center justify-center group-hover:bg-orange-400 transition-all"><i class="fas fa-phone-alt text-2xl text-orange-400 group-hover:text-white"></i></div>
+                <span class="text-[10px] font-bold">Helpline</span>
+            </a>
+            <a id="linkDev" href="https://t.me/LEGENT_TEAM_OWNERS" target="_blank" class="flex flex-col items-center gap-3 hover:-translate-y-2 transition-all duration-300 group">
+                <div class="w-12 h-12 glass rounded-2xl flex items-center justify-center group-hover:bg-purple-500 transition-all"><i class="fas fa-code text-2xl text-purple-400 group-hover:text-white"></i></div>
+                <span class="text-[10px] font-bold">Developer</span>
+            </a>
+        </div>
+        <p class="mt-16 text-[11px] opacity-30 font-medium tracking-widest">© 2026 SISIR TECH OFFICIAL • BUILT FOR SPEED</p>
+    </footer>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyDp9lSAKKhQUMpH8-WNXB2nW71bAhy7AHo",
+            authDomain: "sisir-tech.firebaseapp.com",
+            databaseURL: "https://sisir-tech-default-rtdb.firebaseio.com",
+            projectId: "sisir-tech",
+            storageBucket: "sisir-tech.firebasestorage.app",
+            messagingSenderId: "831741232657",
+            appId: "1:831741232657:web:87067d68e07025e88113b0"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+
+        function formatPostTime(ts) {
+            if(!ts) return "এখনই";
+            const date = new Date(ts);
+            return date.toLocaleString('bn-BD', { hour: '2-digit', minute: '2-digit', day: 'numeric', month: 'short' });
+        }
+
+        const scrollToTop = () => window.scrollTo({ top: 0, behavior: 'smooth' });
+        
+        window.onscroll = () => {
+            const btn = document.getElementById('backToTop');
+            if (window.scrollY > 300) btn.classList.add('show'); else btn.classList.remove('show');
+            
+            document.querySelectorAll('.post-card').forEach(card => {
+                if(card.getBoundingClientRect().top < window.innerHeight - 50) card.classList.add('visible');
+            });
+        };
+
+        const toggleTheme = () => {
+            const body = document.getElementById('mainBody');
+            const icon = document.getElementById('themeIcon');
+            body.classList.toggle('light-mode');
+            const isLight = body.classList.contains('light-mode');
+            icon.className = isLight ? 'fas fa-sun' : 'fas fa-moon';
+            localStorage.setItem('theme', isLight ? 'light' : 'dark');
+        };
+
+        if(localStorage.getItem('theme') === 'light') {
+            document.getElementById('mainBody').classList.add('light-mode');
+            document.getElementById('themeIcon').className = 'fas fa-sun';
+        }
+
+        const toggleMenu = () => document.getElementById('sideMenu').classList.toggle('-translate-x-full');
+
+        let currentNotice = "বর্তমানে কোনো নোটিশ নেই।";
+        db.ref('app_data/notice').on('value', (snap) => {
+            if (snap.val()) { 
+                currentNotice = snap.val(); 
+                document.getElementById('noticeBadge').classList.remove('hidden'); 
+            }
+        });
+        const showNotice = () => { alert("🔔 এডমিন নোটিশ: \n\n" + currentNotice); document.getElementById('noticeBadge').classList.add('hidden'); };
+
+        db.ref('app_data/all_posts').on('value', (snapshot) => {
+            const container = document.getElementById('postContainer');
+            container.innerHTML = "";
+            if (snapshot.exists()) {
+                const posts = [];
+                snapshot.forEach(child => { 
+                    let d = child.val(); d.id = child.key; posts.push(d); 
+                });
+                posts.reverse().forEach((post, index) => {
+                    let media = '';
+                    if (post.video) {
+                        let vid = post.video.includes('v=') ? post.video.split('v=')[1].split('&')[0] : post.video.split('/').pop();
+                        media = `<div class="aspect-video mb-5 rounded-2xl overflow-hidden bg-black shadow-2xl shadow-cyan-500/10"><iframe class="w-full h-full" src="https://www.youtube.com/embed/${vid}" frameborder="0" allowfullscreen></iframe></div>`;
+                    } else if (post.img) {
+                        media = `<div class="rounded-2xl overflow-hidden mb-5 shadow-xl"><img src="${post.img}" class="w-full hover:scale-105 transition-transform duration-700"></div>`;
+                    }
+                    let tgBtn = post.tg_link ? `<a href="${post.tg_link}" target="_blank" class="w-full flex items-center justify-center gap-3 bg-gradient-to-r from-[#229ED9] to-[#34b7f1] text-white py-4 rounded-2xl font-bold shadow-lg shadow-sky-500/20 btn-animate active:scale-95 transition-all"><i class="fab fa-telegram-plane text-xl"></i> জয়েন টেলিগ্রাম চ্যানেল</a>` : '';
+                    
+                    container.innerHTML += `
+                        <div class="glass p-7 rounded-[2.5rem] post-card visible" style="transition-delay: ${index * 0.1}s">
+                            <div class="flex items-center justify-between mb-6">
+                                <div class="flex items-center gap-4">
+                                    <div class="relative">
+                                        <img src="https://image2url.com/r2/default/images/1770657998615-56f4c2cc-0ba7-4d9e-a03c-0260f589ac69.png" class="w-12 h-12 rounded-full border-2 border-cyan-500 p-0.5">
+                                        <div class="absolute bottom-0 right-0 w-3.5 h-3.5 bg-green-500 border-2 border-slate-900 rounded-full"></div>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-black text-cyan-500 leading-none tracking-tight">SISIR TECH</h4>
+                                        <div class="flex items-center gap-1 opacity-50 text-[10px] uppercase font-bold mt-1">
+                                            <i class="fas fa-check-circle text-cyan-400"></i> Verified Official
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <p class="text-[10px] opacity-40 font-mono font-bold">${formatPostTime(post.time)}</p>
+                                </div>
+                            </div>
+                            <p class="mb-6 text-[15px] sm:text-[16px] leading-relaxed search-text font-medium opacity-90">${post.text}</p>
+                            ${media}
+                            ${tgBtn}
+                        </div>`;
+                });
+            }
+        });
+
+        const filterPosts = () => {
+            const filter = document.getElementById('searchInput').value.toLowerCase();
+            const cards = document.getElementsByClassName('post-card');
+            for (let card of cards) {
+                const text = card.querySelector('.search-text').textContent.toLowerCase();
+                card.style.display = text.includes(filter) ? "" : "none";
+            }
+        };
+
+        db.ref('app_data/links').on('value', (snapshot) => {
+            const links = snapshot.val();
+            if (links) {
+                const set = (id, url) => { if(url && document.getElementById(id)) document.getElementById(id).href = url; };
+                set('linkFB', links.facebook); set('linkTG', links.telegram);
+                set('helpAdmin', links.telegram); set('linkYT', links.youtube);
+                set('linkIG', links.instagram); set('linkWA', links.whatsapp);
+                if(links.telegram) document.getElementById('profileLink').href = links.telegram;
+                if(links.helpline) document.getElementById('linkCall').href = "tel:" + links.helpline;
+            }
+        });
+    </script>
+</body>
+</html>
